@@ -45,7 +45,7 @@ nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:4px 
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px}
 nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
-nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .main{padding-block:20px 48px;display:grid;gap:16px}
 h1{font:800 clamp(24px,5vw,34px)/1.1 var(--f-display);letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font:700 17px/1.25 var(--f-display);margin:0;letter-spacing:-.01em}
@@ -59,8 +59,10 @@ h2{font:700 17px/1.25 var(--f-display);margin:0;letter-spacing:-.01em}
 .kpi small{color:var(--muted);font-size:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{min-width:0}
-input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
-input[type=text],input[type=password],input[type=search]{flex:1 1 220px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+textarea{width:100%;resize:vertical;line-height:1.45}
+input[type=text],input[type=password],input[type=search],input[type=number]{flex:1 1 220px}
+input[type=number]{flex:0 1 120px}
 button{font:600 14px var(--f-body);border:0;border-radius:8px;padding:10px 14px;cursor:pointer;background:var(--accent);color:var(--on-accent)}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button.mini{padding:5px 9px;font-size:12px}
@@ -81,10 +83,11 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .p-ok{background:var(--sunk);color:var(--muted)}
 .p-low{background:var(--bad-soft);color:var(--bad)}
 .p-new{background:var(--warn-soft);color:var(--warn)}
+.up{color:var(--good)} .down{color:var(--bad)}
 .fmt{font:600 11px var(--f-mono);padding:2px 6px;border-radius:4px;border:1px solid currentColor}
 .fmt-s{color:var(--short)} .fmt-l{color:var(--accent)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.vcard{display:grid;gap:8px;min-width:0}
+.vcard{display:grid;gap:8px;min-width:0;align-content:start}
 .vcard .th{position:relative}
 .vcard .th img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--sunk);display:block}
 .vcard .th .pill{position:absolute;left:8px;top:8px}
@@ -98,7 +101,7 @@ button.chip:hover{background:var(--accent-soft)}
 .chip b{font-family:var(--f-mono);font-weight:600;color:var(--muted);margin-left:4px}
 .chan{display:flex;gap:12px;align-items:center}
 .chan img{width:52px;height:52px;border-radius:50%;flex:none;background:var(--sunk)}
-.note{font-size:13px;color:var(--muted);background:var(--sunk);border-radius:8px;padding:10px 12px}
+.note{font-size:13px;color:var(--muted);background:var(--sunk);border-radius:8px;padding:10px 12px;margin:0}
 .err{background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:12px;font-weight:500}
 .loading{color:var(--muted);display:flex;gap:8px;align-items:center}
 .loading::before{content:"";width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
@@ -119,6 +122,12 @@ button.chip:hover{background:var(--accent-soft)}
 .field label{font-weight:600;font-size:14px}
 .field small{color:var(--muted);font-size:12px}
 .empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;font-size:14px}
+.checks .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--f-mono)}
+.ic-ok{background:var(--good-soft);color:var(--good)} .ic-warn{background:var(--warn-soft);color:var(--warn)} .ic-bad{background:var(--bad-soft);color:var(--bad)}
+.checks small{display:block;color:var(--muted);font-size:12px}
+.curve{display:grid;gap:10px;padding:12px;background:var(--sunk);border-radius:8px}
 @media (max-width:520px){.score{grid-template-columns:1fr;justify-items:start}.bar{grid-template-columns:90px 1fr 40px}}
 </style>
 </head>
@@ -131,8 +140,10 @@ button.chip:hover{background:var(--accent-soft)}
     </div>
     <nav id="nav">
       <a href="#overview">My channel</a>
-      <a href="#trends">Trends</a>
+      <a href="#outliers">Outliers</a>
       <a href="#rivals">Rivals</a>
+      <a href="#check">Title check</a>
+      <a href="#trends">Trends</a>
       <a href="#keywords">Keywords</a>
       <a href="#xray">Video X-ray</a>
       <a href="#setup">Setup</a>
@@ -158,6 +169,18 @@ function quota(){const q=S.get("quota",{day:"",used:0});return q.day===pacificDa
 function addQuota(n){S.set("quota",{day:pacificDay(),used:quota()+n});paintQuota()}
 function paintQuota(){const u=quota();document.getElementById("qtext").textContent=u.toLocaleString()+" / 10,000";
   document.getElementById("qfill").style.width=Math.min(100,u/LIMIT*100)+"%"}
+
+/* ---------- snapshots (own growth history, kept on this device) ---------- */
+function snapRead(kind){return S.get("snap:"+kind,{})}
+function snapWrite(kind,map){S.set("snap:"+kind,map)}
+function snapAdd(map,id,obj){const a=map[id]||(map[id]=[]),now=Date.now();
+  if(!a.length||now-a[a.length-1].t>=2*3600e3){a.push(Object.assign({t:now},obj));if(a.length>45)a.splice(0,a.length-45)}}
+function snapDelta(arr,field,cur,hours){
+  if(!arr||!arr.length||cur==null)return null;const now=Date.now(),target=now-hours*3600e3;let best=null;
+  for(const s of arr){if(s[field]==null)continue;if(now-s.t>=hours*0.7*3600e3&&(!best||Math.abs(s.t-target)<Math.abs(best.t-target)))best=s}
+  return best?{d:cur-best[field],h:(now-best.t)/3600e3}:null;
+}
+const deltaTxt=x=>x==null?'<span class="muted" title="Needs an earlier reading. Open the app at least once a day.">tracking</span>':'<span class="'+(x.d>0?"up":x.d<0?"down":"muted")+'" title="Change over the last '+Math.round(x.h)+' hours">'+(x.d>0?"+":"")+fmt(x.d)+'</span>';
 
 /* ---------- API ---------- */
 function explain(reason,msg){
@@ -194,7 +217,7 @@ const pct=n=>n==null||isNaN(n)?"–":(n*100).toFixed(1)+"%";
 const median=a=>{const b=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);if(!b.length)return null;const m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
 const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 function parseDur(iso){const m=/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso||"");if(!m)return 0;return(+(m[1]||0))*86400+(+(m[2]||0))*3600+(+(m[3]||0))*60+(+(m[4]||0))}
-function durTxt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
+function durTxt(s){s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
 function ago(d){const h=(Date.now()-d)/3.6e6;if(h<1)return Math.max(1,Math.round(h*60))+"m ago";if(h<48)return Math.round(h)+"h ago";const dd=h/24;if(dd<60)return Math.round(dd)+"d ago";if(dd<730)return Math.round(dd/30)+"mo ago";return Math.round(dd/365)+"y ago"}
 const lagos=(d,o)=>new Intl.DateTimeFormat("en-GB",Object.assign({timeZone:"Africa/Lagos"},o)).format(d);
 function norm(v){
@@ -222,6 +245,8 @@ const vlink=v=>"https://www.youtube.com/"+(v.short?"shorts/":"watch?v=")+v.id;
 function loading(t){return'<div class="loading">'+esc(t||"Loading")+'</div>'}
 function errBox(e){return'<div class="err">'+esc(e.message||e)+'</div>'}
 async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1400)}}catch(e){prompt("Copy this:",t)}}
+const regionOpts=sel=>REGIONS.map(r=>'<option value="'+r[0]+'"'+(r[0]===sel?" selected":"")+'>'+r[1]+'</option>').join("");
+function addRival(id,title){const l=S.get("rivals",[]);if(!l.some(x=>x.id===id)){l.push({id,title});S.set("rivals",l);return true}return false}
 
 /* ---------- channel data ---------- */
 function parseChannel(input){
@@ -240,7 +265,7 @@ async function getChannel(input){
 }
 function chanNorm(c){const s=c.snippet||{},st=c.statistics||{};return{id:c.id,title:s.title,handle:s.customUrl||"",thumb:((s.thumbnails||{}).default||{}).url||"",
   subs:st.hiddenSubscriberCount?null:+(st.subscriberCount||0),views:+(st.viewCount||0),count:+(st.videoCount||0),
-  uploads:((c.contentDetails||{}).relatedPlaylists||{}).uploads,country:s.country||""}}
+  uploads:((c.contentDetails||{}).relatedPlaylists||{}).uploads,country:s.country||"",created:s.publishedAt?new Date(s.publishedAt):null}}
 async function getVideos(ids,ttl){
   const out=[];for(let i=0;i<ids.length;i+=50){
     const j=await yt("videos",{part:"snippet,statistics,contentDetails",id:ids.slice(i,i+50).join(",")},{ttl:ttl||1800});
@@ -253,6 +278,12 @@ async function getUploads(ch,ttl){
   const ids=(j.items||[]).map(i=>i.contentDetails.videoId);
   if(!ids.length)return[];
   return withOutliers(await getVideos(ids,ttl||3600)).sort((a,b)=>b.pub-a.pub);
+}
+async function getChannelsByIds(ids,ttl){
+  const out=new Map();for(let i=0;i<ids.length;i+=50){
+    const j=await yt("channels",{part:"snippet,statistics",id:ids.slice(i,i+50).join(",")},{ttl:ttl||86400});
+    (j.items||[]).forEach(c=>out.set(c.id,chanNorm(c)))}
+  return out;
 }
 
 /* ---------- charts ---------- */
@@ -281,19 +312,30 @@ function lineChart(points,label){
   g+='<text x="'+pl+'" y="'+(H-4)+'" font-size="10" fill="var(--muted)">'+esc(points[0][0])+'</text><text x="'+W+'" y="'+(H-4)+'" text-anchor="end" font-size="10" fill="var(--muted)">'+esc(last[0])+'</text>';
   return'<div class="chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(label)+'">'+g+'</svg></div>';
 }
+function retChart(pts,dur){
+  const W=640,H=200,pl=44,pb=22,pt=10,maxY=Math.max(110,...pts.map(p=>p[1]));
+  const x=t=>pl+(W-pl)*(dur?t/dur:0),y=v=>pt+(H-pt-pb)*(1-v/maxY);
+  const d=pts.map((p,i)=>(i?"L":"M")+x(p[0]).toFixed(1)+" "+y(p[1]).toFixed(1)).join(" ");
+  const area=d+" L"+x(pts[pts.length-1][0]).toFixed(1)+" "+(H-pb)+" L"+x(pts[0][0]).toFixed(1)+" "+(H-pb)+" Z";
+  let g=[0,50,100].map(t=>'<line x1="'+pl+'" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--line)"'+(t===100?' stroke-dasharray="4 4"':'')+'/><text x="'+(pl-6)+'" y="'+(y(t)+4)+'" text-anchor="end" font-size="10" fill="var(--muted)" font-family="var(--f-mono)">'+t+'%</text>').join("");
+  g+='<path d="'+area+'" fill="var(--short)" opacity=".14"/><path d="'+d+'" fill="none" stroke="var(--short)" stroke-width="2"/>';
+  const hook=Math.min(3,dur);g+='<line x1="'+x(hook)+'" x2="'+x(hook)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--warn)" stroke-dasharray="3 3"/><text x="'+(x(hook)+4)+'" y="'+(pt+10)+'" font-size="10" fill="var(--warn)">3s hook</text>';
+  [0,dur/2,dur].forEach((t,i)=>{g+='<text x="'+x(t)+'" y="'+(H-4)+'" text-anchor="'+(i===0?"start":i===2?"end":"middle")+'" font-size="10" fill="var(--muted)" font-family="var(--f-mono)">'+durTxt(t)+'</text>'});
+  return'<div class="chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Audience retention curve">'+g+'</svg></div>';
+}
 function hbars(rows,unit){
   const max=Math.max(...rows.map(r=>r[1]),1);
   return'<div class="bars">'+rows.map(r=>'<div class="bar"><span>'+esc(r[0])+'</span><span class="track"><b style="width:'+(r[1]/max*100)+'%"></b></span><span class="num" style="text-align:right">'+(unit==="%"?r[1].toFixed(0)+"%":fmt(r[1]))+'</span></div>').join("")+'</div>';
 }
 function videoTable(vids,opt={}){
   if(!vids.length)return'<div class="empty">No videos yet.</div>';
-  return'<div class="tbl-wrap"><table><thead><tr><th>Video</th>'+(opt.channel?'<th>Channel</th>':'')+'<th>Format</th><th>Posted</th><th class="num">Views</th><th class="num">Views/hr</th><th class="num">Engagement</th><th class="num">vs usual</th></tr></thead><tbody>'+
+  return'<div class="tbl-wrap"><table><thead><tr><th>Video</th>'+(opt.channel?'<th>Channel</th>':'')+'<th>Format</th><th>Posted</th><th class="num">Views</th>'+(opt.d24?'<th class="num" title="Views gained since a reading about a day ago">Last 24h</th>':'')+'<th class="num">Views/hr</th><th class="num">Engagement</th><th class="num">vs usual</th></tr></thead><tbody>'+
   vids.map(v=>'<tr><td><div class="vt"><img loading="lazy" src="'+esc(v.thumb)+'" alt=""><a href="'+vlink(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></div></td>'+(opt.channel?'<td>'+esc(v.channelTitle)+'</td>':'')+
-  '<td>'+fmtTag(v)+'</td><td class="muted" style="white-space:nowrap">'+ago(v.pub)+'</td><td class="num">'+fmt(v.views)+'</td><td class="num">'+fmt(v.vph)+'</td><td class="num">'+pct(v.eng)+'</td><td class="num">'+outPill(v)+'</td></tr>').join("")+'</tbody></table></div>';
+  '<td>'+fmtTag(v)+'</td><td class="muted" style="white-space:nowrap">'+ago(v.pub)+'</td><td class="num">'+fmt(v.views)+'</td>'+(opt.d24?'<td class="num">'+deltaTxt(v.d24)+'</td>':'')+'<td class="num">'+fmt(v.vph)+'</td><td class="num">'+pct(v.eng)+'</td><td class="num">'+outPill(v)+'</td></tr>').join("")+'</tbody></table></div>';
 }
-function vcard(v,extra){
+function vcard(v,extra,foot){
   return'<article class="vcard"><div class="th"><a href="'+vlink(v)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+esc(v.thumb)+'" alt=""></a>'+(extra||"")+'<span class="dur">'+durTxt(v.dur)+'</span></div>'+
-  '<a class="t" href="'+vlink(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a><div class="meta"><span>'+esc(v.channelTitle)+'</span><span class="mono">'+fmt(v.views)+' views</span><span class="mono">'+fmt(v.vph)+'/hr</span><span>'+ago(v.pub)+'</span></div></article>';
+  '<a class="t" href="'+vlink(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a><div class="meta"><span>'+esc(v.channelTitle)+'</span><span class="mono">'+fmt(v.views)+' views</span><span class="mono">'+fmt(v.vph)+'/hr</span><span>'+ago(v.pub)+'</span></div>'+(foot||"")+'</article>';
 }
 
 /* ---------- text patterns ---------- */
@@ -304,6 +346,27 @@ function topTerms(texts,exclude,n){
   texts.forEach(t=>{const ws=words(t).filter(w=>!ex.has(w)),seen=new Set();
     ws.forEach((w,i)=>{seen.add(w);if(i<ws.length-1)seen.add(w+" "+ws[i+1])});seen.forEach(k=>c.set(k,(c.get(k)||0)+1))});
   return[...c.entries()].filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]||b[0].split(" ").length-a[0].split(" ").length).slice(0,n||14);
+}
+const RX={
+  question:/\?\s*\S*\s*$|^\s*(what if|why|how|what|can|is|are|do|does|did|would|will|where|who)\b/i,
+  caps:t=>(t.match(/\b[A-Z][A-Z'’]{2,}\b/g)||[]).filter(w=>!["USA","NASA","DNA","TV","UK","US","CEO","FBI","CIA","AI"].includes(w)).length,
+  emoji:/\p{Extended_Pictographic}/gu,
+  you:/\byou(r|'re|’re|rself)?\b/i,
+  hype:/won'?t believe|you won’t believe|shocking|insane|mind[- ]?blowing|gone wrong|must watch|crazy/i
+};
+function titlePatterns(list){
+  const n=Math.max(1,list.length);
+  return{question:list.filter(v=>RX.question.test(v.title)).length/n,caps:list.filter(v=>RX.caps(v.title)>0).length/n,
+    emoji:list.filter(v=>(v.title.match(RX.emoji)||[]).length>0).length/n,you:list.filter(v=>RX.you.test(v.title)).length/n,
+    len:median(list.map(v=>v.title.length)),dur:median(list.map(v=>v.dur))};
+}
+function patternKpis(p){
+  return'<div class="kpis"><div class="kpi"><span class="lbl">Typical length</span><b>'+durTxt(p.dur||0)+'</b></div>'+
+  '<div class="kpi"><span class="lbl">Title length</span><b>'+Math.round(p.len||0)+' chars</b></div>'+
+  '<div class="kpi"><span class="lbl">Question titles</span><b>'+pct(p.question)+'</b></div>'+
+  '<div class="kpi"><span class="lbl">Has a CAPS word</span><b>'+pct(p.caps)+'</b></div>'+
+  '<div class="kpi"><span class="lbl">Uses emoji</span><b>'+pct(p.emoji)+'</b></div>'+
+  '<div class="kpi"><span class="lbl">Says "you"</span><b>'+pct(p.you)+'</b></div></div>';
 }
 
 /* ---------- views ---------- */
@@ -317,11 +380,13 @@ views.overview=async el=>{
     $("#mf").onsubmit=e=>{e.preventDefault();S.set("cfg",Object.assign(cfg(),{myChannel:$("#mch").value.trim()}));route()};return}
   el.innerHTML=loading("Pulling your channel");
   const ch=await getChannel(c.myChannel),vids=await getUploads(ch,1800);
+  // growth snapshots: views gained in the last day, per video
+  const snaps=snapRead("v");vids.forEach(v=>{v.d24=snapDelta(snaps[v.id],"views",v.views,24);snapAdd(snaps,v.id,{views:v.views})});snapWrite("v",snaps);
+  const csnaps=snapRead("me");const subs7=snapDelta(csnaps[ch.id],"subs",ch.subs,168),views24=snapDelta(csnaps[ch.id],"views",ch.views,24);snapAdd(csnaps,ch.id,{subs:ch.subs,views:ch.views});snapWrite("me",csnaps);
   const shorts=vids.filter(v=>v.short),longs=vids.filter(v=>!v.short);
   const d30=vids.filter(v=>v.ageH<=720).length;
   const best=vids.filter(v=>v.ageH>=48&&v.out!=null).sort((a,b)=>b.out-a.out)[0];
   const engM=median(vids.map(v=>v.eng));
-  // posting slots
   const slot=v=>{const h=+lagos(v.pub,{hour:"2-digit",hour12:false})%24;return h>=6&&h<12?"Morning (6am to 12pm)":h>=12&&h<17?"Afternoon (12 to 5pm)":h>=17&&h<22?"Evening (5 to 10pm)":"Late night (10pm to 6am)"};
   const day=v=>lagos(v.pub,{weekday:"long"});
   const grp=(arr,f)=>{const m=new Map();arr.forEach(v=>{const k=f(v);(m.get(k)||m.set(k,[]).get(k)).push(v.out||0)});return[...m.entries()].map(([k,a])=>[k,median(a)*100,a.length]).sort((a,b)=>b[1]-a[1])};
@@ -329,19 +394,19 @@ views.overview=async el=>{
   el.innerHTML=
   '<div class="chan"><img src="'+esc(ch.thumb)+'" alt=""><div><h1>'+esc(ch.title)+'</h1><p class="sub" style="margin:2px 0 0">'+esc(ch.handle)+(ch.country?" · "+esc(ch.country):"")+' · <a href="#" id="chg">change channel</a></p></div></div>'+
   '<section class="kpis">'+
-    '<div class="kpi"><span class="lbl">Subscribers</span><b>'+(ch.subs==null?"hidden":fmt(ch.subs))+'</b></div>'+
-    '<div class="kpi"><span class="lbl">Total views</span><b>'+fmt(ch.views)+'</b></div>'+
+    '<div class="kpi"><span class="lbl">Subscribers</span><b>'+(ch.subs==null?"hidden":fmt(ch.subs))+'</b><small>last 7 days: '+deltaTxt(subs7)+'</small></div>'+
+    '<div class="kpi"><span class="lbl">Total views</span><b>'+fmt(ch.views)+'</b><small>last 24h: '+deltaTxt(views24)+'</small></div>'+
     '<div class="kpi"><span class="lbl">Uploads, last 30 days</span><b>'+d30+'</b><small>'+ch.count+' videos in total</small></div>'+
     '<div class="kpi"><span class="lbl">Usual Short</span><b>'+fmt(median(shorts.map(v=>v.views)))+'</b><small>median views, '+shorts.length+' Shorts</small></div>'+
     '<div class="kpi"><span class="lbl">Usual long video</span><b>'+fmt(median(longs.map(v=>v.views)))+'</b><small>median views, '+longs.length+' videos</small></div>'+
     '<div class="kpi"><span class="lbl">Engagement</span><b>'+pct(engM)+'</b><small>likes + comments per view</small></div>'+
   '</section>'+
   (best?'<section class="panel"><div class="panel-h"><h2>Your best performer</h2><span class="lbl">vs your usual</span></div><div class="vt"><img src="'+esc(best.thumb)+'" alt="" style="width:120px"><div><a href="'+vlink(best)+'" target="_blank" rel="noopener">'+esc(best.title)+'</a><div class="meta muted" style="font-size:13px">'+fmt(best.views)+' views · '+best.out.toFixed(1)+'x your usual '+(best.short?"Short":"long video")+' · '+ago(best.pub)+'</div></div></div><p class="note">Make more of whatever this one did: same topic angle, title shape or hook. Open it in Video X-ray to see its tags.</p></section>':"")+
+  '<section class="panel" id="priv"></section>'+
   '<section class="panel"><div class="panel-h"><h2>Views per upload</h2><span class="lbl">last '+Math.min(30,vids.length)+' uploads</span></div>'+(vids.length?barChart(vids):'<div class="empty">No public uploads yet.</div>')+'</section>'+
   '<section class="grid2"><div class="panel"><div class="panel-h"><h2>Best day to post</h2><span class="lbl">Lagos time</span></div>'+(settled.length>=8?hbars(grp(settled,day).map(r=>[r[0].slice(0,3)+" ("+r[2]+")",r[1]]),"%"):'<p class="note">You need about 8 uploads older than two days before this means anything. You have '+settled.length+'.</p>')+(settled.length>=8?'<p class="note">Bar = median performance vs your usual, as a percent. Count in brackets.</p>':'')+'</div>'+
   '<div class="panel"><div class="panel-h"><h2>Best time of day</h2><span class="lbl">Lagos time</span></div>'+(settled.length>=8?hbars(grp(settled,slot).map(r=>[r[0].split(" (")[0]+" ("+r[2]+")",r[1]]),"%"):'<p class="note">Same rule: about 8 settled uploads needed.</p>')+'</div></section>'+
-  '<section class="panel" id="priv"></section>'+
-  '<section class="panel"><div class="panel-h"><h2>All recent uploads</h2><span class="lbl">'+vids.length+' videos</span></div>'+videoTable(vids)+'<p class="note">"vs usual" compares each video with your median for the same format, so Shorts are judged against Shorts. Green means 2x or better.</p></section>';
+  '<section class="panel"><div class="panel-h"><h2>All recent uploads</h2><span class="lbl">'+vids.length+' videos</span></div>'+videoTable(vids,{d24:true})+'<p class="note">"vs usual" compares each video with your median for the same format, so Shorts are judged against Shorts. Green means 2x or better. "Last 24h" fills in once the app has a reading from about a day earlier, so open it daily.</p></section>';
   $("#chg").onclick=e=>{e.preventDefault();S.set("cfg",Object.assign(cfg(),{myChannel:""}));route()};
   renderPrivate($("#priv"));
 };
@@ -370,47 +435,180 @@ async function ya(params){
   const cols=(j.columnHeaders||[]).map(h=>h.name);
   return(j.rows||[]).map(row=>Object.fromEntries(cols.map((c,i)=>[c,row[i]])));
 }
-const TRAFFIC={YT_SEARCH:"YouTube search",SUGGESTED_VIDEO:"Suggested videos",BROWSE_FEATURES:"Home and browse",SHORTS:"Shorts feed",EXT_URL:"External sites",PLAYLIST:"Playlists",NOTIFICATION:"Notifications",SUBSCRIBER:"Subscriptions feed",CHANNEL:"Channel pages",NO_LINK_OTHER:"Direct or unknown",YT_OTHER_PAGE:"Other YouTube pages",END_SCREEN:"End screens",HASHTAGS:"Hashtag pages",RELATED_VIDEO:"Related videos",ANNOTATION:"Cards",ADVERTISING:"Ads",SOUND_PAGE:"Sound pages",CAMPAIGN_CARD:"Campaign cards",VIDEO_REMIXES:"Remixes",LIVE_REDIRECT:"Live redirect",PRODUCT_PAGE:"Product pages",IMMERSIVE_LIVE:"Immersive live"};
+const TRAFFIC={YT_SEARCH:"YouTube search",SUGGESTED_VIDEO:"Suggested videos",RELATED_VIDEO:"Suggested videos",BROWSE_FEATURES:"Home and browse",SHORTS:"Shorts feed",SHORTS_CONTENT_LINKS:"Links in Shorts",
+  EXT_URL:"External sites",PLAYLIST:"Playlists",YT_PLAYLIST_PAGE:"Playlist pages",NOTIFICATION:"Notifications",SUBSCRIBER:"Subscriptions feed",CHANNEL:"Channel pages",YT_CHANNEL:"Channel pages",
+  NO_LINK_OTHER:"Direct or unknown",NO_LINK_EMBEDDED:"Embedded players",YT_OTHER_PAGE:"Other YouTube pages",END_SCREEN:"End screens",HASHTAGS:"Hashtag pages",ANNOTATION:"Cards",
+  ADVERTISING:"Ads",PROMOTED:"Promoted",SOUND_PAGE:"Sound pages",CAMPAIGN_CARD:"Campaign cards",VIDEO_REMIXES:"Remixes",LIVE_REDIRECT:"Live redirect",PRODUCT_PAGE:"Product pages",IMMERSIVE_LIVE:"Immersive live"};
+const trafficName=k=>TRAFFIC[k]||String(k||"").toLowerCase().replace(/_/g," ").replace(/^\w/,c=>c.toUpperCase());
+
+async function showCurve(box,id,dur,base){
+  box.hidden=false;box.innerHTML=loading("Reading the retention curve");
+  try{
+    const rows=await ya(Object.assign({metrics:"audienceWatchRatio",dimensions:"elapsedVideoTimeRatio",filters:"video=="+id},base));
+    if(!rows.length||!dur){box.innerHTML='<p class="note">Not enough data for a curve yet. YouTube needs a couple of days and a few hundred views.</p>';return}
+    const pts=rows.map(r=>[r.elapsedVideoTimeRatio*dur,r.audienceWatchRatio*100]).sort((a,b)=>a[0]-b[0]);
+    const at=s=>{let b=pts[0];for(const p of pts)if(Math.abs(p[0]-s)<Math.abs(b[0]-s))b=p;return b[1]};
+    let drop={d:0,t:0};for(let i=1;i<pts.length;i++){const d=pts[i-1][1]-pts[i][1];if(d>drop.d)drop={d,t:pts[i][0]}}
+    const s3=at(Math.min(3,dur)),mid=at(dur/2),end=pts[pts.length-1][1];
+    const verdict=s3<60?"Many viewers are gone by the 3 second mark. The hook and first frame are the problem: open on the wildest visual with the voice from frame one."
+      :end<40?"The hook holds, then people slide off. Shorten the video and add a surprise every few seconds."
+      :end>=80?"Strong hold all the way through. Repeat this structure.":"Decent hold. Look at the biggest drop below and fix that moment.";
+    box.innerHTML=retChart(pts,dur)+
+      '<div class="kpis"><div class="kpi"><span class="lbl">At 3 seconds</span><b>'+s3.toFixed(0)+'%</b></div><div class="kpi"><span class="lbl">Halfway</span><b>'+mid.toFixed(0)+'%</b></div>'+
+      '<div class="kpi"><span class="lbl">At the end</span><b>'+end.toFixed(0)+'%</b></div><div class="kpi"><span class="lbl">Biggest drop</span><b>'+(drop.d?durTxt(drop.t):"–")+'</b><small>'+(drop.d?"-"+drop.d.toFixed(0)+" points":"no sharp drop")+'</small></div></div>'+
+      '<p class="note">'+esc(verdict)+' Above 100% means people rewatched that part.</p>';
+  }catch(e){box.innerHTML=errBox(e)}
+}
+
 async function renderPrivate(el){
   const c=cfg();
-  if(!c.clientId){el.innerHTML='<div class="panel-h"><h2>Private analytics</h2><span class="lbl">watch time, retention, traffic</span></div><p class="note">The numbers above are public. To see watch time, average view percentage, where viewers come from and subscribers per day, add a Google OAuth Client ID in Setup.</p>';return}
-  if(!token){el.innerHTML='<div class="panel-h"><h2>Private analytics</h2><span class="lbl">last 28 days</span></div><p class="sub">Sign in with the Google account that owns the channel. The sign-in lasts about an hour on this device.</p><div class="row"><button id="gconn">Connect YouTube Analytics</button></div><div id="gerr"></div>';
+  if(!c.clientId){el.innerHTML='<div class="panel-h"><h2>Private analytics</h2><span class="lbl">watch time, retention, traffic</span></div><p class="note">The numbers below are public. To see watch time, retention curves, where viewers come from and subscribers per day, add a Google OAuth Client ID in Setup.</p>';return}
+  if(!token){el.innerHTML='<div class="panel-h"><h2>Private analytics</h2></div><p class="sub">Sign in with the Google account that owns the channel. The sign-in lasts about an hour on this device.</p><div class="row"><button id="gconn">Connect YouTube Analytics</button></div><div id="gerr"></div>';
     $("#gconn").onclick=async()=>{try{await connectGoogle();renderPrivate(el)}catch(e){$("#gerr").innerHTML=errBox(e)}};return}
   el.innerHTML=loading("Reading YouTube Analytics");
-  const end=new Date(Date.now()-2*864e5),start=new Date(end-27*864e5),iso=d=>d.toISOString().slice(0,10);
+  const range=S.get("privRange",28);
+  const end=new Date(Date.now()-2*864e5),start=new Date(end-(range-1)*864e5),iso=d=>d.toISOString().slice(0,10);
   const base={startDate:iso(start),endDate:iso(end)};
   try{
     const [tot,daily,traffic,geo,top]=await Promise.all([
-      ya(Object.assign({metrics:"views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost,shares"},base)),
+      ya(Object.assign({metrics:"views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost,shares,likes,comments"},base)),
       ya(Object.assign({metrics:"views,subscribersGained",dimensions:"day",sort:"day"},base)),
       ya(Object.assign({metrics:"views",dimensions:"insightTrafficSourceType",sort:"-views"},base)),
       ya(Object.assign({metrics:"views",dimensions:"country",sort:"-views",maxResults:8},base)),
-      ya(Object.assign({metrics:"views,averageViewPercentage,averageViewDuration",dimensions:"video",sort:"-views",maxResults:10},base))]);
+      ya(Object.assign({metrics:"views,averageViewPercentage,averageViewDuration,likes,shares,subscribersGained",dimensions:"video",sort:"-views",maxResults:15},base))]);
+    // engaged views: newer metric, closest public cousin of Studio's "stayed to watch". Optional.
+    let engaged=null;
+    try{const er=await ya(Object.assign({metrics:"views,engagedViews",dimensions:"video",sort:"-views",maxResults:15},base));engaged=new Map(er.map(r=>[r.video,r.views?r.engagedViews/r.views:null]))}catch(e){}
     const t=tot[0]||{};
     let titles={};if(top.length){try{(await getVideos(top.map(r=>r.video),3600)).forEach(v=>titles[v.id]=v)}catch(e){}}
     const regionName=new Intl.DisplayNames(["en"],{type:"region"});
-    el.innerHTML='<div class="panel-h"><h2>Private analytics</h2><span class="lbl">'+lagos(start,{day:"numeric",month:"short"})+' to '+lagos(end,{day:"numeric",month:"short"})+'</span></div>'+
+    const usShare=geo.length&&t.views?((geo.find(r=>r.country==="US")||{}).views||0)/t.views:null;
+    el.innerHTML='<div class="panel-h"><h2>Private analytics</h2><div class="row"><select id="prange" aria-label="Date range"><option value="7">Last 7 days</option><option value="28">Last 28 days</option><option value="90">Last 90 days</option></select><span class="lbl">'+lagos(start,{day:"numeric",month:"short"})+' to '+lagos(end,{day:"numeric",month:"short"})+'</span></div></div>'+
     '<div class="kpis"><div class="kpi"><span class="lbl">Views</span><b>'+fmt(t.views)+'</b></div><div class="kpi"><span class="lbl">Watch time</span><b>'+fmt((t.estimatedMinutesWatched||0)/60)+' h</b></div>'+
-    '<div class="kpi"><span class="lbl">Avg view duration</span><b>'+durTxt(Math.round(t.averageViewDuration||0))+'</b></div><div class="kpi"><span class="lbl">Avg % viewed</span><b>'+(t.averageViewPercentage==null?"–":t.averageViewPercentage.toFixed(1)+"%")+'</b></div>'+
-    '<div class="kpi"><span class="lbl">Net subscribers</span><b>'+((t.subscribersGained||0)-(t.subscribersLost||0)>=0?"+":"")+fmt((t.subscribersGained||0)-(t.subscribersLost||0))+'</b><small>+'+fmt(t.subscribersGained)+' / -'+fmt(t.subscribersLost)+'</small></div><div class="kpi"><span class="lbl">Shares</span><b>'+fmt(t.shares)+'</b></div></div>'+
+    '<div class="kpi"><span class="lbl">Avg view duration</span><b>'+durTxt(t.averageViewDuration||0)+'</b></div><div class="kpi"><span class="lbl">Avg % viewed</span><b>'+(t.averageViewPercentage==null?"–":t.averageViewPercentage.toFixed(1)+"%")+'</b></div>'+
+    '<div class="kpi"><span class="lbl">Net subscribers</span><b>'+((t.subscribersGained||0)-(t.subscribersLost||0)>=0?"+":"")+fmt((t.subscribersGained||0)-(t.subscribersLost||0))+'</b><small>+'+fmt(t.subscribersGained)+' / -'+fmt(t.subscribersLost)+'</small></div>'+
+    '<div class="kpi"><span class="lbl">Shares</span><b>'+fmt(t.shares)+'</b><small>'+(t.views?((t.shares||0)/t.views*1000).toFixed(1)+" per 1K views":"")+'</small></div>'+
+    '<div class="kpi"><span class="lbl">Subs per 1K views</span><b>'+(t.views?((t.subscribersGained||0)/t.views*1000).toFixed(1):"–")+'</b></div>'+
+    '<div class="kpi"><span class="lbl">US share of views</span><b>'+pct(usShare)+'</b><small>US, UK, CA, AU pay most per view</small></div></div>'+
     '<div><span class="lbl">Daily views</span>'+lineChart(daily.map(r=>[lagos(new Date(r.day),{day:"numeric",month:"short"}),r.views]),"Daily views")+'</div>'+
-    '<div class="grid2"><div><span class="lbl">Where viewers find you</span>'+(traffic.length?hbars(traffic.slice(0,8).map(r=>[TRAFFIC[r.insightTrafficSourceType]||r.insightTrafficSourceType,r.views])):'<p class="note">No traffic data yet.</p>')+'</div>'+
+    '<div class="grid2"><div><span class="lbl">Where viewers find you</span>'+(traffic.length?hbars(traffic.slice(0,8).map(r=>[trafficName(r.insightTrafficSourceType),r.views])):'<p class="note">No traffic data yet.</p>')+'</div>'+
     '<div><span class="lbl">Top countries</span>'+(geo.length?hbars(geo.map(r=>[(()=>{try{return regionName.of(r.country)}catch(e){return r.country}})(),r.views])):'<p class="note">No country data yet.</p>')+'</div></div>'+
-    (top.length?'<div><span class="lbl">Retention by video</span><div class="tbl-wrap"><table><thead><tr><th>Video</th><th class="num">Views</th><th class="num">Avg duration</th><th class="num">Avg % viewed</th></tr></thead><tbody>'+
-      top.map(r=>{const v=titles[r.video];return'<tr><td>'+(v?'<div class="vt"><img src="'+esc(v.thumb)+'" alt=""><a href="'+vlink(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></div>':esc(r.video))+'</td><td class="num">'+fmt(r.views)+'</td><td class="num">'+durTxt(Math.round(r.averageViewDuration||0))+'</td><td class="num"><span class="pill '+(r.averageViewPercentage>=70?"p-hot":r.averageViewPercentage<35?"p-low":"p-ok")+'">'+(r.averageViewPercentage||0).toFixed(0)+'%</span></td></tr>'}).join("")+
-      '</tbody></table></div><p class="note">For Shorts, aim for 70% viewed or more; over 100% means people rewatch. For long videos, 40 to 50% is solid.</p></div>':"")+
-    '<p class="note">YouTube Analytics runs about two days behind, so the last two days are left out.</p>';
+    (top.length?'<div><span class="lbl">Retention by video</span><div class="tbl-wrap"><table><thead><tr><th>Video</th><th class="num">Views</th>'+(engaged?'<th class="num" title="Engaged views divided by views. Close cousin of Studio\'s stayed to watch.">Engaged</th>':'')+'<th class="num">Avg duration</th><th class="num">Avg % viewed</th><th class="num">Shares</th><th class="num">Subs</th><th></th></tr></thead><tbody>'+
+      top.map((r,i)=>{const v=titles[r.video],e=engaged?engaged.get(r.video):null;return'<tr><td>'+(v?'<div class="vt"><img src="'+esc(v.thumb)+'" alt=""><a href="'+vlink(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></div>':esc(r.video))+'</td><td class="num">'+fmt(r.views)+'</td>'+
+        (engaged?'<td class="num">'+(e==null?"–":'<span class="pill '+(e>=0.6?"p-hot":e<0.35?"p-low":"p-ok")+'">'+(e*100).toFixed(0)+'%</span>')+'</td>':'')+
+        '<td class="num">'+durTxt(r.averageViewDuration||0)+'</td><td class="num"><span class="pill '+(r.averageViewPercentage>=70?"p-hot":r.averageViewPercentage<35?"p-low":"p-ok")+'">'+(r.averageViewPercentage||0).toFixed(0)+'%</span></td>'+
+        '<td class="num">'+fmt(r.shares)+'</td><td class="num">'+fmt(r.subscribersGained)+'</td><td class="num"><button class="mini ghost" data-curve="'+esc(r.video)+'" data-dur="'+(v?v.dur:0)+'" data-i="'+i+'">Curve</button></td></tr>'+
+        '<tr hidden data-row="'+i+'"><td colspan="8"><div class="curve" id="curve-'+i+'"></div></td></tr>'}).join("")+
+      '</tbody></table></div><p class="note">For Shorts, aim for 70% viewed or more; over 100% means people rewatch. For long videos, 40 to 50% is solid. Tap Curve to see the exact second people leave.</p></div>':"")+
+    '<p class="note">YouTube Analytics runs about two days behind, so the last two days are left out. Brand new uploads appear here after that.</p>';
+    $("#prange").value=String(range);
+    $("#prange").onchange=()=>{S.set("privRange",+$("#prange").value);renderPrivate(el)};
+    el.querySelectorAll("[data-curve]").forEach(b=>b.onclick=()=>{const i=b.dataset.i,row=el.querySelector('[data-row="'+i+'"]');
+      if(!row.hidden){row.hidden=true;b.textContent="Curve";return}row.hidden=false;b.textContent="Hide";showCurve($("#curve-"+i),b.dataset.curve,+b.dataset.dur,base)});
   }catch(e){el.innerHTML='<h2>Private analytics</h2>'+errBox(e)+'<div class="row"><button class="ghost" id="gre">Connect again</button></div>';
     const b=$("#gre");if(b)b.onclick=async()=>{try{await connectGoogle();renderPrivate(el)}catch(x){}}}
 }
 
+/* ---------- outliers across YouTube ---------- */
+views.outliers=async el=>{
+  const c=cfg();if(!c.apiKey){el.innerHTML='<h1>Outliers</h1>'+needKey();return}
+  const st=S.get("outState",{q:"",fmt:"short",win:"30",region:"US"});
+  const hist=S.get("outHist",[]);
+  el.innerHTML='<div><h1>Outlier finder</h1><p class="sub">Search a topic across all of YouTube and rank the results by how far each video beat its own channel\'s average. Small channels with huge multiples are the formats worth copying. About 102 units per search, cached for 12 hours.</p></div>'+
+  '<section class="panel"><form id="of" class="row"><input id="oq" type="search" placeholder="e.g. what if animals, why does your, under the microscope" required value="'+esc(st.q)+'">'+
+  '<select id="ofmt" aria-label="Format"><option value="short">Shorts</option><option value="long">Long videos</option><option value="any">Any</option></select>'+
+  '<select id="owin" aria-label="Posted within"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select>'+
+  '<select id="oreg" aria-label="Country">'+regionOpts(st.region)+'</select><button>Find outliers</button></form>'+
+  (hist.length?'<div><span class="lbl">Recent</span><div class="chips" style="margin-top:6px">'+hist.slice(0,10).map(h=>'<button class="chip" data-oq="'+esc(h)+'">'+esc(h)+'</button>').join("")+'</div></div>':"")+
+  '</section><div id="oout"></div>';
+  $("#ofmt").value=st.fmt;$("#owin").value=st.win;
+  async function run(){
+    st.q=$("#oq").value.trim();st.fmt=$("#ofmt").value;st.win=$("#owin").value;st.region=$("#oreg").value;S.set("outState",st);
+    if(!st.q)return;
+    const h=S.get("outHist",[]).filter(x=>x.toLowerCase()!==st.q.toLowerCase());h.unshift(st.q);S.set("outHist",h.slice(0,20));
+    const out=$("#oout");out.innerHTML=loading("Searching YouTube for \""+st.q+"\"");
+    try{
+      const after=new Date(Date.now()-(+st.win)*864e5).toISOString().slice(0,10)+"T00:00:00Z";
+      const p={part:"snippet",q:st.q,type:"video",maxResults:50,order:"viewCount",publishedAfter:after,regionCode:st.region,relevanceLanguage:"en"};
+      if(st.fmt==="short")p.videoDuration="short";
+      const s=await yt("search",p,{cost:100,ttl:12*3600});
+      const ids=(s.items||[]).map(i=>i.id&&i.id.videoId).filter(Boolean);
+      if(!ids.length){out.innerHTML='<div class="empty">Nothing found. Try broader words or a longer window.</div>';return}
+      let vids=await getVideos(ids,12*3600);
+      if(st.fmt==="short")vids=vids.filter(v=>v.short);else if(st.fmt==="long")vids=vids.filter(v=>!v.short);
+      const chs=await getChannelsByIds([...new Set(vids.map(v=>v.channelId))],86400);
+      vids.forEach(v=>{const ch=chs.get(v.channelId)||{};v.subs=ch.subs;v.chAvg=ch.count?ch.views/ch.count:null;v.ratio=v.chAvg?v.views/v.chAvg:null;v.vps=v.subs?v.views/v.subs:null;v.chCreated=ch.created});
+      vids=vids.filter(v=>v.ratio!=null).sort((a,b)=>b.ratio-a.ratio);
+      const top=vids.slice(0,15),terms=topTerms(top.map(v=>v.title),words(st.q),14);
+      const newCh=vids.filter(v=>v.chCreated&&Date.now()-v.chCreated<365*864e5&&v.ratio>=3);
+      out.innerHTML='<section class="panel"><div class="panel-h"><h2>What the top 15 have in common</h2><span class="lbl">'+vids.length+' videos checked</span></div>'+patternKpis(titlePatterns(top))+
+      (terms.length?'<div><span class="lbl">Recurring words</span><div class="chips" style="margin-top:6px">'+terms.map(t=>'<button class="chip" data-oq="'+esc(st.q+" "+t[0])+'">'+esc(t[0])+'<b>'+t[1]+'</b></button>').join("")+'</div></div>':"")+
+      (newCh.length?'<p class="note"><b>'+newCh.length+'</b> of these breakouts come from channels under a year old. That means a new channel can win this topic.</p>':'')+
+      '<p class="note">"x avg" compares views with the channel\'s lifetime average per video. It is a rough baseline (vidIQ uses recent uploads), but a 10x from a small channel is still a real signal.</p></section>'+
+      '<section class="panel"><div class="panel-h"><h2>Ranked by breakout</h2><span class="lbl">highest multiple first</span></div><div class="cards">'+
+      vids.slice(0,30).map(v=>vcard(v,'<span class="pill '+(v.ratio>=5?"p-hot":v.ratio>=2?"p-new":"p-ok")+'">'+(v.ratio>=100?Math.round(v.ratio):v.ratio.toFixed(1))+'x avg</span>',
+        '<div class="row" style="justify-content:space-between"><span class="muted" style="font-size:12px">'+(v.subs==null?"subs hidden":fmt(v.subs)+" subs")+(v.chCreated?" · channel "+ago(v.chCreated).replace(" ago"," old"):"")+'</span><button class="mini ghost" data-track="'+esc(v.channelId)+'" data-t="'+esc(v.channelTitle)+'">Track</button></div>')).join("")+'</div></section>';
+      out.querySelectorAll("[data-track]").forEach(b=>b.onclick=()=>{addRival(b.dataset.track,b.dataset.t);b.textContent="Tracking";b.disabled=true});
+      out.querySelectorAll("[data-oq]").forEach(b=>b.onclick=()=>{$("#oq").value=b.dataset.oq;run()});
+    }catch(e){out.innerHTML=errBox(e)}
+  }
+  $("#of").onsubmit=e=>{e.preventDefault();run()};
+  el.querySelectorAll(".panel [data-oq]").forEach(b=>b.onclick=()=>{$("#oq").value=b.dataset.oq;run()});
+};
+
+/* ---------- title and script check (free, runs locally) ---------- */
+const WPS=2.6; // lively voiceover pace, words per second
+function checkTitle(t){
+  const out=[],len=t.trim().length,wc=t.trim().split(/\s+/).filter(Boolean).length,caps=RX.caps(t),emo=(t.match(RX.emoji)||[]).length;
+  out.push(len<=55?["ok","Length: "+len+" characters","Reads in one glance."]:len<=70?["warn","Length: "+len+" characters","Trim toward 55 so it never clips on phones."]:["bad","Length: "+len+" characters","Too long. Cut it under 55."]);
+  out.push(wc>=4&&wc<=9?["ok",wc+" words","Breakout titles run 4 to 9 words."]:["warn",wc+" words","Aim for 4 to 9 words."]);
+  out.push(RX.question.test(t)?["ok","Curiosity shape","It is a question or what if."]:["warn","No curiosity shape","Try a question: Why does, What if, Can you, Is it REALLY."]);
+  out.push(caps>=1&&caps<=2?["ok","CAPS emphasis","One or two CAPS words, like REALLY or NOT."]:caps===0?["warn","No CAPS word","Add one stressed word, like REALLY, NEVER or WRONG."]:["warn",caps+" CAPS words","More than two reads like shouting."]);
+  out.push(RX.you.test(t)?["ok","Talks to the viewer","Uses you or your."]:["warn","No you or your","Pull the viewer in: your window, if you."]);
+  out.push(emo>=1&&emo<=2?["ok","Emoji","1 or 2, like the subject plus 😳."]:emo===0?["warn","No emoji","Top fact channels end with the subject emoji plus 😳."]:["warn",emo+" emoji","Keep it to 2."]);
+  if(RX.hype.test(t))out.push(["bad","Hype words","Words like shocking or you won't believe clash with the channel voice. Let the idea do the work."]);
+  if(/#\w/.test(t))out.push(["warn","Hashtag in title","Move hashtags to the description."]);
+  return out;
+}
+function checkScript(s,durIn){
+  const out=[],w=s.trim().split(/\s+/).filter(Boolean),wc=w.length;if(!wc)return out;
+  const est=durIn||wc/WPS;
+  out.push(est>=25&&est<=38?["ok","Length: about "+Math.round(est)+"s ("+wc+" words)","Inside the 25 to 38 second sweet spot."]:est<25?["warn","Length: about "+Math.round(est)+"s ("+wc+" words)","Short. Fine if every second has a surprise."]:["bad","Length: about "+Math.round(est)+"s ("+wc+" words)","Too long. Your viewers average about 22 seconds. Cut to 80 to 90 words."]);
+  const first=(s.trim().split(/(?<=[.?!])\s+/)[0]||"").split(/\s+/).filter(Boolean).length;
+  out.push(first<=12?["ok","Hook: first line is "+first+" words","Lands within about 4 seconds."]:["warn","Hook: first line is "+first+" words","Too slow. The first line should land in under 4 seconds (12 words or fewer)."]);
+  const ci=w.findIndex(x=>/subscri/i.test(x));
+  if(ci<0)out.push(["bad","No subscribe line","Add a witty like and subscribe line around 10 to 15 seconds in."]);
+  else{const sec=durIn?ci/wc*durIn:ci/WPS;out.push(sec<=16?["ok","CTA at about "+Math.round(sec)+"s","Before most viewers leave."]:sec<=22?["warn","CTA at about "+Math.round(sec)+"s","Move it earlier, near 12 seconds."]:["bad","CTA at about "+Math.round(sec)+"s","Most viewers are gone by then. Move it to about 12 seconds."])}
+  const tail=s.trim().slice(-160);
+  out.push(/\?\s*["”']?\s*$/.test(s.trim())?["ok","Ends on a question","Drives comments."]:["warn","Does not end on a question","End with a yes or no question or the counting question."]);
+  out.push(/how many times did i say/i.test(tail)?["ok","Rewatch loop","The counting question makes people replay."]:["warn","No rewatch loop","Try ending with: Now tell me, how many times did I say [word]?"]);
+  if(RX.hype.test(s))out.push(["warn","Hype words in script","The channel voice gets its humour from the writing, not from shouting."]);
+  return out;
+}
+function checksHtml(list){return'<ul class="checks">'+list.map(c=>'<li><span class="ic ic-'+c[0]+'">'+(c[0]==="ok"?"✓":c[0]==="warn"?"!":"✕")+'</span><div><b>'+esc(c[1])+'</b><small>'+esc(c[2])+'</small></div></li>').join("")+'</ul>'}
+function scoreOf(list){if(!list.length)return null;return Math.round(list.reduce((a,c)=>a+(c[0]==="ok"?1:c[0]==="warn"?.5:0),0)/list.length*100)}
+views.check=async el=>{
+  const st=S.get("tcState",{title:"",script:"",dur:""});
+  el.innerHTML='<div><h1>Title and script check</h1><p class="sub">Runs on this device, costs 0 units. The rules come from the breakout Shorts we studied: short curiosity titles, a fast hook, the CTA before most viewers leave, and a question at the end.</p></div>'+
+  '<section class="panel"><div class="field"><label for="tc-t">Title</label><input id="tc-t" type="text" value="'+esc(st.title)+'" placeholder="Why Do Airplane Windows Have a Tiny HOLE? ✈️😳"></div>'+
+  '<div class="field"><label for="tc-s">Script (optional)</label><textarea id="tc-s" rows="7" placeholder="Paste the voiceover script">'+esc(st.script)+'</textarea></div>'+
+  '<div class="field"><label for="tc-d">Final length in seconds (optional)</label><div class="row"><input id="tc-d" type="number" min="1" max="600" value="'+esc(st.dur)+'" placeholder="e.g. 32"><small class="muted">Leave empty to estimate from the script.</small></div></div></section><div id="tc-out"></div>';
+  const run=()=>{const t=$("#tc-t").value,s=$("#tc-s").value,d=+$("#tc-d").value||0;S.set("tcState",{title:t,script:s,dur:d||""});
+    const tl=t.trim()?checkTitle(t):[],sl=s.trim()?checkScript(s,d):[];
+    if(!tl.length&&!sl.length){$("#tc-out").innerHTML='<div class="empty">Type a title to see the check.</div>';return}
+    $("#tc-out").innerHTML='<section class="grid2">'+(tl.length?'<div class="panel"><div class="panel-h"><h2>Title</h2><span class="pill '+(scoreOf(tl)>=80?"p-hot":scoreOf(tl)>=55?"p-new":"p-low")+'">'+scoreOf(tl)+' / 100</span></div>'+checksHtml(tl)+'</div>':"")+
+    (sl.length?'<div class="panel"><div class="panel-h"><h2>Script</h2><span class="pill '+(scoreOf(sl)>=80?"p-hot":scoreOf(sl)>=55?"p-new":"p-low")+'">'+scoreOf(sl)+' / 100</span></div>'+checksHtml(sl)+'</div>':"")+'</section>'+
+    '<section class="panel"><h2>First frame checklist</h2>'+checksHtml([["warn","Voice starts at 0.0 seconds","No logo, no music lead-in."],["warn","Mascot fills 40 to 50% of the frame height","Close-up, biggest reaction you have."],["warn","Text inside the safe zone","Below the top 250px, above the bottom 450px, left of the right 150px on a 1080 by 1920 frame."],["warn","The wildest visual in the video is in frame one","The first frame is your thumbnail in the feed."]])+'<p class="note">Tick these off by eye before exporting.</p></section>'};
+  ["#tc-t","#tc-s","#tc-d"].forEach(s=>$(s).addEventListener("input",run));run();
+};
+
 /* ---------- trends ---------- */
-const REGIONS=[["NG","Nigeria"],["US","United States"],["GB","United Kingdom"],["GH","Ghana"],["KE","Kenya"],["ZA","South Africa"],["CA","Canada"],["IN","India"]];
+const REGIONS=[["NG","Nigeria"],["US","United States"],["GB","United Kingdom"],["CA","Canada"],["AU","Australia"],["GH","Ghana"],["KE","Kenya"],["ZA","South Africa"],["IN","India"]];
 views.trends=async el=>{
   const c=cfg();if(!c.apiKey){el.innerHTML='<h1>Trends</h1>'+needKey();return}
   const st=S.get("trendState",{region:c.region||"NG",cat:"",format:"all",sort:"vph"});
-  el.innerHTML='<div><h1>What is trending</h1><p class="sub">YouTube\'s trending chart for a country, ranked by how fast each video is gaining views. 1 unit per refresh.</p></div>'+
-  '<section class="panel"><div class="row"><select id="tr-r" aria-label="Country">'+REGIONS.map(r=>'<option value="'+r[0]+'"'+(r[0]===st.region?" selected":"")+'>'+r[1]+'</option>').join("")+'</select>'+
+  el.innerHTML='<div><h1>What is trending</h1><p class="sub">YouTube\'s trending chart for a country, ranked by how fast each video is gaining views. 1 unit per refresh. Shorts rarely appear here; use Outliers for those.</p></div>'+
+  '<section class="panel"><div class="row"><select id="tr-r" aria-label="Country">'+regionOpts(st.region)+'</select>'+
   '<select id="tr-c" aria-label="Category"><option value="">All categories</option></select>'+
   '<select id="tr-f" aria-label="Format"><option value="all">All formats</option><option value="short">Shorts</option><option value="long">Long-form</option></select>'+
   '<select id="tr-s" aria-label="Sort"><option value="vph">Fastest growing</option><option value="views">Most views</option><option value="eng">Most engagement</option></select></div></section><div id="tr-out">'+loading("Loading the chart")+'</div>';
@@ -437,7 +635,7 @@ views.trends=async el=>{
       const topHour=[...hours.entries()].sort((a,b)=>b[1]-a[1])[0];
       out.innerHTML='<section class="panel"><div class="panel-h"><h2>Patterns in this chart</h2><span class="lbl">'+all.length+' videos</span></div>'+
       '<div class="kpis"><div class="kpi"><span class="lbl">Shorts share</span><b>'+pct(all.filter(v=>v.short).length/Math.max(1,all.length))+'</b></div>'+
-      '<div class="kpi"><span class="lbl">Typical length</span><b>'+durTxt(Math.round(median(all.map(v=>v.dur))||0))+'</b></div>'+
+      '<div class="kpi"><span class="lbl">Typical length</span><b>'+durTxt(median(all.map(v=>v.dur))||0)+'</b></div>'+
       '<div class="kpi"><span class="lbl">Typical age</span><b>'+Math.round((median(all.map(v=>v.ageH))||0)/24*10)/10+' days</b></div>'+
       '<div class="kpi"><span class="lbl">Title length</span><b>'+Math.round(median(all.map(v=>v.title.length))||0)+' chars</b></div>'+
       '<div class="kpi"><span class="lbl">Most common post hour</span><b>'+(topHour?esc(topHour[0]):"–")+'</b><small>Lagos time</small></div></div>'+
@@ -456,38 +654,41 @@ views.trends=async el=>{
 /* ---------- rivals ---------- */
 views.rivals=async el=>{
   const c=cfg();if(!c.apiKey){el.innerHTML='<h1>Rivals</h1>'+needKey();return}
-  const list=S.get("rivals",[]);
-  el.innerHTML='<div><h1>Rivals and outliers</h1><p class="sub">Track channels in your space. Outliers are their videos doing 2x or more of that channel\'s usual views, the clearest signal of what the audience wants right now. 3 units per channel, refreshed every 6 hours.</p></div>'+
-  '<section class="panel"><form id="rv-f" class="row"><input id="rv-in" type="text" placeholder="@handle or channel link" required><button>Track</button></form><div id="rv-msg"></div>'+
-  '<details><summary class="muted" style="cursor:pointer">Find channels by topic (costs 100 units)</summary><form id="rv-s" class="row" style="margin-top:10px"><input id="rv-q" type="search" placeholder="e.g. Lagos tech reviews" required><button class="ghost">Search channels</button></form><div id="rv-sr"></div></details></section>'+
+  el.innerHTML='<div><h1>Rivals and outliers</h1><p class="sub">Track channels in your space. Outliers are their videos doing 2x or more of that channel\'s usual views, the clearest signal of what the audience wants right now. About 3 units per channel, refreshed every 6 hours. Growth columns fill in as the app collects daily readings.</p></div>'+
+  '<section class="panel"><form id="rv-f" style="display:grid;gap:8px"><textarea id="rv-in" rows="2" placeholder="@handle, several separated by commas or new lines, or channel links" required></textarea><div class="row"><button>Track</button></div></form><div id="rv-msg"></div>'+
+  '<details><summary class="muted" style="cursor:pointer">Find channels by topic (costs 100 units)</summary><form id="rv-s" class="row" style="margin-top:10px"><input id="rv-q" type="search" placeholder="e.g. animated what if" required><button class="ghost">Search channels</button></form><div id="rv-sr"></div></details></section>'+
   '<div id="rv-out"></div>';
-  $("#rv-f").onsubmit=async e=>{e.preventDefault();const msg=$("#rv-msg");msg.innerHTML=loading("Finding channel");
-    try{const ch=await getChannel($("#rv-in").value);const l=S.get("rivals",[]);if(!l.some(x=>x.id===ch.id))l.push({id:ch.id,title:ch.title});S.set("rivals",l);route()}catch(x){msg.innerHTML=errBox(x)}};
+  $("#rv-f").onsubmit=async e=>{e.preventDefault();const msg=$("#rv-msg"),items=$("#rv-in").value.split(/[\s,]+/).map(x=>x.trim()).filter(Boolean);
+    if(!items.length)return;msg.innerHTML=loading("Finding "+items.length+" channel"+(items.length>1?"s":""));const errs=[];let added=0;
+    for(const it of items){try{const ch=await getChannel(it);if(addRival(ch.id,ch.title))added++}catch(x){errs.push(x.message)}}
+    msg.innerHTML=(added?'<p class="note">Added '+added+'.</p>':'')+(errs.length?'<div class="err">'+errs.map(esc).join("<br>")+'</div>':'');$("#rv-in").value="";loadRivals()};
   $("#rv-s").onsubmit=async e=>{e.preventDefault();const box=$("#rv-sr");box.innerHTML=loading("Searching");
     try{const j=await yt("search",{part:"snippet",type:"channel",q:$("#rv-q").value,maxResults:15,regionCode:c.region||"NG"},{cost:100,ttl:86400});
       const ids=(j.items||[]).map(i=>i.id.channelId);if(!ids.length){box.innerHTML='<p class="muted">No channels found.</p>';return}
       const cj=await yt("channels",{part:"snippet,statistics,contentDetails",id:ids.join(",")},{ttl:86400});
       const chs=(cj.items||[]).map(chanNorm).sort((a,b)=>(b.subs||0)-(a.subs||0));
-      box.innerHTML='<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Channel</th><th class="num">Subscribers</th><th class="num">Videos</th><th></th></tr></thead><tbody>'+chs.map(ch=>'<tr><td><div class="vt"><img src="'+esc(ch.thumb)+'" alt="" style="width:36px;border-radius:50%;aspect-ratio:1"><span>'+esc(ch.title)+'</span></div></td><td class="num">'+(ch.subs==null?"hidden":fmt(ch.subs))+'</td><td class="num">'+fmt(ch.count)+'</td><td class="num"><button class="mini" data-add="'+ch.id+'" data-t="'+esc(ch.title)+'">Track</button></td></tr>').join("")+'</tbody></table></div>';
-      box.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const l=S.get("rivals",[]);if(!l.some(x=>x.id===b.dataset.add))l.push({id:b.dataset.add,title:b.dataset.t});S.set("rivals",l);b.textContent="Tracking";b.disabled=true;loadRivals()});
+      box.innerHTML='<div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th>Channel</th><th class="num">Subscribers</th><th class="num">Videos</th><th class="num">Age</th><th></th></tr></thead><tbody>'+chs.map(ch=>'<tr><td><div class="vt"><img src="'+esc(ch.thumb)+'" alt="" style="width:36px;border-radius:50%;aspect-ratio:1"><span>'+esc(ch.title)+'</span></div></td><td class="num">'+(ch.subs==null?"hidden":fmt(ch.subs))+'</td><td class="num">'+fmt(ch.count)+'</td><td class="num muted">'+(ch.created?ago(ch.created).replace(" ago",""):"–")+'</td><td class="num"><button class="mini" data-add="'+ch.id+'" data-t="'+esc(ch.title)+'">Track</button></td></tr>').join("")+'</tbody></table></div>';
+      box.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{addRival(b.dataset.add,b.dataset.t);b.textContent="Tracking";b.disabled=true;loadRivals()});
     }catch(x){box.innerHTML=errBox(x)}};
   async function loadRivals(){
     const out=$("#rv-out"),l=S.get("rivals",[]);
-    if(!l.length){out.innerHTML='<div class="empty">No channels tracked yet. Add 5 to 10 channels in your niche, ideally a mix of bigger ones and ones near your size.</div>';return}
+    if(!l.length){out.innerHTML='<div class="empty">No channels tracked yet. Add 5 to 10 channels in your niche, ideally a mix of bigger ones and ones near your size. Tip: the Outliers tab has a Track button on every result.</div>';return}
     out.innerHTML=loading("Checking "+l.length+" channels");
-    const rows=[],all=[],errs=[];
+    const rows=[],all=[],errs=[],snaps=snapRead("ch");
     for(const r of l){try{const ch=await getChannel(r.id),vids=await getUploads(ch,6*3600);
       const span=vids.length>1?(vids[0].pub-vids[vids.length-1].pub)/(7*864e5):0;
-      rows.push({ch,vids,med:median(vids.map(v=>v.views)),perWeek:span>0?(vids.length-1)/span:null,shortShare:vids.length?vids.filter(v=>v.short).length/vids.length:0});
-      vids.forEach(v=>all.push(v))}catch(e){errs.push(r.title+": "+e.message)}}
+      const row={ch,vids,med:median(vids.map(v=>v.views)),perWeek:span>0?(vids.length-1)/span:null,shortShare:vids.length?vids.filter(v=>v.short).length/vids.length:0,
+        subs7:snapDelta(snaps[ch.id],"subs",ch.subs,168),views7:snapDelta(snaps[ch.id],"views",ch.views,168)};
+      snapAdd(snaps,ch.id,{subs:ch.subs,views:ch.views});rows.push(row);vids.forEach(v=>all.push(v))}catch(e){errs.push(r.title+": "+e.message)}}
+    snapWrite("ch",snaps);
     const outs=all.filter(v=>v.ageH>=48&&v.ageH<=90*24&&v.out>=2).sort((a,b)=>b.out-a.out).slice(0,24);
     const terms=topTerms(outs.map(v=>v.title),[],12);
     out.innerHTML=(errs.length?'<div class="err">'+errs.map(esc).join("<br>")+'</div>':"")+
     '<section class="panel"><div class="panel-h"><h2>Outliers, last 90 days</h2><span class="lbl">'+outs.length+' found</span></div>'+
-    (outs.length?(terms.length?'<div><span class="lbl">What the outliers have in common</span><div class="chips" style="margin-top:6px">'+terms.map(t=>'<button class="chip" data-kw="'+esc(t[0])+'">'+esc(t[0])+'<b>'+t[1]+'</b></button>').join("")+'</div></div>':"")+
+    (outs.length?patternKpis(titlePatterns(outs))+(terms.length?'<div><span class="lbl">What the outliers have in common</span><div class="chips" style="margin-top:6px">'+terms.map(t=>'<button class="chip" data-kw="'+esc(t[0])+'">'+esc(t[0])+'<b>'+t[1]+'</b></button>').join("")+'</div></div>':"")+
       '<div class="cards">'+outs.map(v=>vcard(v,'<span class="pill p-hot">'+v.out.toFixed(1)+'x usual</span>')).join("")+'</div>':'<div class="empty">No video from your tracked channels has hit 2x their usual in the last 90 days.</div>')+'</section>'+
-    '<section class="panel"><div class="panel-h"><h2>Tracked channels</h2><span class="lbl">'+rows.length+'</span></div><div class="tbl-wrap"><table><thead><tr><th>Channel</th><th class="num">Subscribers</th><th class="num">Usual views</th><th class="num">Uploads/week</th><th class="num">Shorts share</th><th class="num">Views per sub</th><th></th></tr></thead><tbody>'+
-    rows.map(r=>'<tr><td><div class="vt"><img src="'+esc(r.ch.thumb)+'" alt="" style="width:36px;border-radius:50%;aspect-ratio:1"><a href="https://www.youtube.com/channel/'+r.ch.id+'" target="_blank" rel="noopener">'+esc(r.ch.title)+'</a></div></td><td class="num">'+(r.ch.subs==null?"hidden":fmt(r.ch.subs))+'</td><td class="num">'+fmt(r.med)+'</td><td class="num">'+(r.perWeek==null?"–":r.perWeek.toFixed(1))+'</td><td class="num">'+pct(r.shortShare)+'</td><td class="num">'+(r.ch.subs&&r.med!=null?(r.med/r.ch.subs).toFixed(2):"–")+'</td><td class="num"><button class="mini ghost" data-rm="'+r.ch.id+'">Remove</button></td></tr>').join("")+
+    '<section class="panel"><div class="panel-h"><h2>Tracked channels</h2><span class="lbl">'+rows.length+'</span></div><div class="tbl-wrap"><table><thead><tr><th>Channel</th><th class="num">Subscribers</th><th class="num">Subs, 7 days</th><th class="num">Views, 7 days</th><th class="num">Usual views</th><th class="num">Uploads/week</th><th class="num">Shorts share</th><th class="num">Views per sub</th><th></th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td><div class="vt"><img src="'+esc(r.ch.thumb)+'" alt="" style="width:36px;border-radius:50%;aspect-ratio:1"><a href="https://www.youtube.com/channel/'+r.ch.id+'" target="_blank" rel="noopener">'+esc(r.ch.title)+'</a></div></td><td class="num">'+(r.ch.subs==null?"hidden":fmt(r.ch.subs))+'</td><td class="num">'+deltaTxt(r.subs7)+'</td><td class="num">'+deltaTxt(r.views7)+'</td><td class="num">'+fmt(r.med)+'</td><td class="num">'+(r.perWeek==null?"–":r.perWeek.toFixed(1))+'</td><td class="num">'+pct(r.shortShare)+'</td><td class="num">'+(r.ch.subs&&r.med!=null?(r.med/r.ch.subs).toFixed(2):"–")+'</td><td class="num"><button class="mini ghost" data-rm="'+r.ch.id+'">Remove</button></td></tr>').join("")+
     '</tbody></table></div><p class="note">Views per sub above 0.3 means the channel reaches well beyond its subscribers, which usually means strong packaging (titles and thumbnails).</p></section>';
     out.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.set("rivals",S.get("rivals",[]).filter(x=>x.id!==b.dataset.rm));loadRivals()});
     out.querySelectorAll("[data-kw]").forEach(b=>b.onclick=()=>{S.set("kwPending",b.dataset.kw);location.hash="keywords"});
@@ -500,13 +701,14 @@ views.keywords=async el=>{
   const c=cfg();if(!c.apiKey){el.innerHTML='<h1>Keywords</h1>'+needKey();return}
   const hist=S.get("kwHist",[]);
   el.innerHTML='<div><h1>Keyword research</h1><p class="sub">Scores a search term on demand and competition by studying the top 25 videos YouTube ranks for it. 102 units per search, so you get about 90 searches a day. Repeat searches within a day are free.</p></div>'+
-  '<section class="panel"><form id="kw-f" class="row"><input id="kw-in" type="search" placeholder="e.g. how to start a business in Nigeria" required><select id="kw-r" aria-label="Country">'+REGIONS.map(r=>'<option value="'+r[0]+'"'+(r[0]===(c.region||"NG")?" selected":"")+'>'+r[1]+'</option>').join("")+'</select><button>Research</button></form>'+
-  (hist.length?'<div><span class="lbl">Recent</span><div class="chips" style="margin-top:6px">'+hist.slice(0,12).map(h=>'<button class="chip" data-q="'+esc(h.q)+'" data-r="'+h.r+'">'+esc(h.q)+'<b>'+h.s+'</b></button>').join("")+'</div></div>':"")+
+  '<section class="panel"><form id="kw-f" class="row"><input id="kw-in" type="search" placeholder="e.g. why do airplane windows have holes" required><select id="kw-r" aria-label="Country">'+regionOpts(c.region||"NG")+'</select><select id="kw-d" aria-label="Format"><option value="">Any length</option><option value="short">Under 4 minutes</option></select><button>Research</button></form>'+
+  (hist.length?'<div><span class="lbl">Recent</span><div class="chips" style="margin-top:6px">'+hist.slice(0,12).map(h=>'<button class="chip" data-q="'+esc(h.q)+'" data-r="'+h.r+'" data-d="'+(h.d||"")+'">'+esc(h.q)+'<b>'+h.s+'</b></button>').join("")+'</div></div>':"")+
   '</section><div id="kw-out"></div>';
-  async function run(q,region){
+  async function run(q,region,dlen){
     const out=$("#kw-out");out.innerHTML=loading("Studying the top results for \""+q+"\"");
     try{
-      const s=await yt("search",{part:"snippet",q,type:"video",maxResults:25,regionCode:region,order:"relevance"},{cost:100,ttl:86400});
+      const sp={part:"snippet",q,type:"video",maxResults:25,regionCode:region,order:"relevance"};if(dlen)sp.videoDuration=dlen;
+      const s=await yt("search",sp,{cost:100,ttl:86400});
       const ids=(s.items||[]).map(i=>i.id.videoId).filter(Boolean);
       if(!ids.length){out.innerHTML='<div class="empty">YouTube returned no videos for that term.</div>';return}
       const vids=await getVideos(ids,86400),order=new Map(ids.map((id,i)=>[id,i]));vids.sort((a,b)=>order.get(a.id)-order.get(b.id));
@@ -531,18 +733,18 @@ views.keywords=async el=>{
       '<div class="kpis"><div class="kpi"><span class="lbl">Typical views</span><b>'+fmt(medViews)+'</b><small>median of top 25</small></div><div class="kpi"><span class="lbl">Typical channel size</span><b>'+fmt(medSubs)+'</b><small>subscribers</small></div>'+
       '<div class="kpi"><span class="lbl">Small channels ranking</span><b>'+pct(small)+'</b><small>under 50K subs</small></div><div class="kpi"><span class="lbl">Posted in last 6 months</span><b>'+pct(recent)+'</b></div></div>'+
       '<p class="note">Demand comes from views on ranking videos, not search volume, which YouTube does not publish. Breakout room is the share of ranking videos with more views than their channel has subscribers: a high share means small channels can win here.</p></section>'+
-      '<section class="grid2"><div class="panel"><h2>Related angles</h2><div class="chips">'+(terms.length?terms.map(t=>'<button class="chip" data-q="'+esc(q+" "+t[0])+'" data-r="'+region+'">'+esc(t[0])+'<b>'+t[1]+'</b></button>').join(""):'<span class="muted">Nothing repeated enough.</span>')+'</div><p class="note">Tap one to research the combined phrase.</p></div>'+
+      '<section class="grid2"><div class="panel"><h2>Related angles</h2><div class="chips">'+(terms.length?terms.map(t=>'<button class="chip" data-q="'+esc(q+" "+t[0])+'" data-r="'+region+'" data-d="'+dlen+'">'+esc(t[0])+'<b>'+t[1]+'</b></button>').join(""):'<span class="muted">Nothing repeated enough.</span>')+'</div><p class="note">Tap one to research the combined phrase.</p></div>'+
       '<div class="panel"><div class="panel-h"><h2>Tags rankers use</h2><button class="mini ghost" id="cpt">Copy all</button></div><div class="chips">'+(tags.length?tags.map(t=>'<span class="chip">'+esc(t[0])+'<b>'+t[1]+'</b></span>').join(""):'<span class="muted">These videos hide their tags.</span>')+'</div></div></section>'+
       '<section class="panel"><div class="panel-h"><h2>Who ranks now</h2><span class="lbl">in YouTube\'s order</span></div><div class="tbl-wrap"><table><thead><tr><th>#</th><th>Video</th><th>Channel</th><th class="num">Subs</th><th class="num">Views</th><th class="num">Views per sub</th><th>Posted</th></tr></thead><tbody>'+
       vids.map((v,i)=>'<tr><td class="num muted">'+(i+1)+'</td><td><div class="vt"><img loading="lazy" src="'+esc(v.thumb)+'" alt=""><a href="'+vlink(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></div></td><td>'+esc(v.channelTitle)+'</td><td class="num">'+(v.subs==null?"hidden":fmt(v.subs))+'</td><td class="num">'+fmt(v.views)+'</td><td class="num">'+(v.vps==null?"–":'<span class="pill '+(v.vps>=1?"p-hot":"p-ok")+'">'+v.vps.toFixed(1)+'</span>')+'</td><td class="muted" style="white-space:nowrap">'+ago(v.pub)+'</td></tr>').join("")+
       '</tbody></table></div></section>';
       const cp=$("#cpt");if(cp)cp.onclick=()=>copyText(tags.map(t=>t[0]).join(", "),cp);
-      out.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#kw-in").value=b.dataset.q;run(b.dataset.q,b.dataset.r)});
-      const h=S.get("kwHist",[]).filter(x=>x.q.toLowerCase()!==q.toLowerCase());h.unshift({q,r:region,s:score});S.set("kwHist",h.slice(0,30));
+      out.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#kw-in").value=b.dataset.q;run(b.dataset.q,b.dataset.r,b.dataset.d||"")});
+      const h=S.get("kwHist",[]).filter(x=>x.q.toLowerCase()!==q.toLowerCase());h.unshift({q,r:region,s:score,d:dlen});S.set("kwHist",h.slice(0,30));
     }catch(e){out.innerHTML=errBox(e)}
   }
-  $("#kw-f").onsubmit=e=>{e.preventDefault();run($("#kw-in").value.trim(),$("#kw-r").value)};
-  el.querySelectorAll(".panel [data-q]").forEach(b=>b.onclick=()=>{$("#kw-in").value=b.dataset.q;$("#kw-r").value=b.dataset.r;run(b.dataset.q,b.dataset.r)});
+  $("#kw-f").onsubmit=e=>{e.preventDefault();run($("#kw-in").value.trim(),$("#kw-r").value,$("#kw-d").value)};
+  el.querySelectorAll(".panel [data-q]").forEach(b=>b.onclick=()=>{$("#kw-in").value=b.dataset.q;$("#kw-r").value=b.dataset.r;$("#kw-d").value=b.dataset.d||"";run(b.dataset.q,b.dataset.r,b.dataset.d||"")});
   const pend=S.get("kwPending",null);if(pend){S.del("kwPending");$("#kw-in").value=pend}
 };
 
@@ -564,9 +766,9 @@ views.xray=async el=>{
       v.out=base?v.views/base:null;
       const hashtags=[...new Set((v.desc.match(/#[\p{L}\p{N}_]+/gu)||[]))];
       const links=(v.desc.match(/https?:\/\/\S+/g)||[]).length;
-      const tl=v.title.length;
+      const tl=v.title.length,tc=checkTitle(v.title);
       out.innerHTML='<section class="panel"><div class="grid2" style="align-items:start"><a href="'+vlink(v)+'" target="_blank" rel="noopener"><img src="'+esc(v.thumb.replace("mqdefault","hqdefault"))+'" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px"></a>'+
-      '<div style="display:grid;gap:8px;min-width:0"><h2 style="font-size:20px">'+esc(v.title)+'</h2><div class="row">'+fmtTag(v)+'<span class="muted">'+esc(v.channelTitle)+' · '+(ch.subs==null?"hidden":fmt(ch.subs))+' subs</span></div>'+
+      '<div style="display:grid;gap:8px;min-width:0"><h2 style="font-size:20px">'+esc(v.title)+'</h2><div class="row">'+fmtTag(v)+'<span class="muted">'+esc(v.channelTitle)+' · '+(ch.subs==null?"hidden":fmt(ch.subs))+' subs</span><button class="mini ghost" id="xr-track">Track channel</button></div>'+
       '<div class="muted" style="font-size:13px">Posted '+lagos(v.pub,{weekday:"long",day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true})+' Lagos time · '+durTxt(v.dur)+'</div></div></div>'+
       '<div class="kpis"><div class="kpi"><span class="lbl">Views</span><b>'+fmt(v.views)+'</b><small>'+fmt(v.vph)+' per hour since posting</small></div>'+
       '<div class="kpi"><span class="lbl">vs channel usual</span><b>'+(v.out==null?"–":v.out.toFixed(1)+"x")+'</b><small>usual '+(v.short?"Short":"video")+': '+fmt(base)+' views</small></div>'+
@@ -575,9 +777,11 @@ views.xray=async el=>{
       '<section class="grid2"><div class="panel"><h2>Packaging</h2>'+
       '<div class="bars">'+[["Title length",tl,tl<=60?"Fits fully in search":tl<=70?"May clip on phones":"Will be cut off"],["Description",v.desc.length,v.desc.length>=200?"Has room for keywords":"Thin, search has little to read"],["Hashtags",hashtags.length,hashtags.length?"First 3 show above the title":"None used"],["Links",links,links?"Links in description":"No links"],["Tags",v.tags.length,v.tags.length?"Has tags":"No tags or hidden"]].map(r=>'<div class="bar" style="grid-template-columns:110px 44px 1fr"><span>'+r[0]+'</span><span class="num">'+r[1]+'</span><span class="muted">'+r[2]+'</span></div>').join("")+'</div>'+
       (hashtags.length?'<div class="chips">'+hashtags.map(h=>'<span class="chip">'+esc(h)+'</span>').join("")+'</div>':"")+'</div>'+
-      '<div class="panel"><div class="panel-h"><h2>Tags</h2>'+(v.tags.length?'<button class="mini ghost" id="xr-cp">Copy all</button>':"")+'</div><div class="chips">'+(v.tags.length?v.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join(""):'<span class="muted">This video has no public tags.</span>')+'</div></div></section>'+
+      '<div class="panel"><div class="panel-h"><h2>Title check</h2><span class="pill '+(scoreOf(tc)>=80?"p-hot":scoreOf(tc)>=55?"p-new":"p-low")+'">'+scoreOf(tc)+' / 100</span></div>'+checksHtml(tc)+'</div></section>'+
+      '<section class="panel"><div class="panel-h"><h2>Tags</h2>'+(v.tags.length?'<button class="mini ghost" id="xr-cp">Copy all</button>':"")+'</div><div class="chips">'+(v.tags.length?v.tags.map(t=>'<span class="chip">'+esc(t)+'</span>').join(""):'<span class="muted">This video has no public tags.</span>')+'</div></section>'+
       '<section class="panel"><div class="panel-h"><h2>Same channel, recent uploads</h2><span class="lbl">for context</span></div>'+videoTable(peers.slice(0,12))+'</section>';
       const cp=$("#xr-cp");if(cp)cp.onclick=()=>copyText(v.tags.join(", "),cp);
+      $("#xr-track").onclick=e=>{addRival(ch.id,ch.title);e.target.textContent="Tracking";e.target.disabled=true};
     }catch(x){out.innerHTML=errBox(x)}};
 };
 
@@ -596,15 +800,19 @@ views.setup=async el=>{
   '<div class="field"><label for="st-key">YouTube API key</label><div class="row"><input id="st-key" type="password" autocomplete="off" value="'+esc(c.apiKey)+'"><button type="button" class="ghost" id="st-show">Show</button></div></div>'+
   '<div class="field"><label for="st-ch">My channel</label><input id="st-ch" type="text" placeholder="@yourhandle" value="'+esc(c.myChannel)+'"></div>'+
   '<div class="field"><label for="st-cid">OAuth Client ID (optional)</label><input id="st-cid" type="text" placeholder="1234-abc.apps.googleusercontent.com" value="'+esc(c.clientId)+'"><small>Only needed for watch time, retention and traffic sources.</small></div>'+
-  '<div class="field"><label for="st-reg">Home country</label><select id="st-reg">'+REGIONS.map(r=>'<option value="'+r[0]+'"'+(r[0]===(c.region||"NG")?" selected":"")+'>'+r[1]+'</option>').join("")+'</select></div>'+
+  '<div class="field"><label for="st-reg">Home country</label><select id="st-reg">'+regionOpts(c.region||"NG")+'</select></div>'+
   '<div class="row"><button>Save settings</button><button type="button" class="ghost" id="st-test">Test key</button><span id="st-msg" class="muted"></span></div></form></section>'+
-  '<section class="panel"><h2>Data on this device</h2><div class="row"><button class="ghost" id="st-cache">Clear cached results</button><span class="muted" style="font-size:13px">Forces fresh data. Your settings and rivals stay.</span></div></section>';
+  '<section class="panel"><h2>Data on this device</h2><div class="row"><button class="ghost" id="st-cache">Clear cached results</button><span class="muted" style="font-size:13px">Forces fresh data. Your settings, rivals and growth history stay.</span></div>'+
+  '<div class="row"><button class="ghost" id="st-exp">Export settings and history</button><label class="muted" style="font-size:13px;cursor:pointer"><input type="file" id="st-imp" accept="application/json" hidden><span class="chip">Import a backup</span></label></div><p class="note">Growth history only lives in this browser. Export it now and then so a cleared browser does not wipe it. The backup includes your API key, so keep it private.</p></section>';
   $("#st-show").onclick=()=>{const i=$("#st-key");i.type=i.type==="password"?"text":"password";$("#st-show").textContent=i.type==="password"?"Show":"Hide"};
   const save=()=>S.set("cfg",{apiKey:$("#st-key").value.trim(),myChannel:$("#st-ch").value.trim(),clientId:$("#st-cid").value.trim(),region:$("#st-reg").value});
   $("#st-f").onsubmit=e=>{e.preventDefault();save();$("#st-msg").textContent="Saved."};
   $("#st-test").onclick=async()=>{save();const m=$("#st-msg");m.textContent="Testing...";
     try{await yt("videos",{part:"id",chart:"mostPopular",regionCode:"NG",maxResults:1},{ttl:0});m.textContent="Key works."}catch(x){m.textContent=x.message}};
   $("#st-cache").onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("cr:c:")).forEach(k=>localStorage.removeItem(k))}catch(e){}$("#st-cache").textContent="Cleared"};
+  $("#st-exp").onclick=()=>{const data={};try{Object.keys(localStorage).filter(k=>k.startsWith("cr:")&&!k.startsWith("cr:c:")).forEach(k=>data[k]=localStorage.getItem(k))}catch(e){}
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="channel-radar-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  $("#st-imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());Object.entries(data).forEach(([k,v])=>{if(k.startsWith("cr:"))localStorage.setItem(k,v)});$("#st-msg").textContent="Backup restored.";route()}catch(x){$("#st-msg").textContent="That file is not a Channel Radar backup."}};
 };
 
 /* ---------- router ---------- */
